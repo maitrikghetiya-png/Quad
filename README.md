@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # QUAD CSE
 
 **QUAD CSE** (Campus Placement & Student Opportunities Platform) is a multi-campus student opportunities and placement management platform for **Quad AI**.
@@ -51,5 +51,5 @@ Available scripts:
 
 Phase 2 Step 1 (Technical Initialization) complete. See [PROJECT-STATUS.md](./PROJECT-STATUS.md) for current progress and [docs/DEVELOPMENT-ROADMAP.md](./docs/DEVELOPMENT-ROADMAP.md) for the 17-phase plan.
 =======
->>>>>>> 8374baa5a77c2e69144a86f370dab2148152246e
+
 # Quad
