@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { INSTITUTION_NAME, PLATFORM_NAME } from "@/lib/constants";
+import { CampusDetailTemplate } from "@/components/public";
+
+export const metadata: Metadata = {
+  title: "Patna Campus",
+  description: `Patna campus public information page for ${INSTITUTION_NAME} on ${PLATFORM_NAME}.`,
+  alternates: { canonical: "/campuses/patna" },
+};
+
+export default function PatnaCampusPage() {
+  return (
+    <CampusDetailTemplate
+      badge="Planned Rollout · Patna"
+      title="Quad AI — Patna Campus"
+      description={`Patna is architected into ${PLATFORM_NAME} from day one and will be enabled following successful validation of the Bengaluru pilot.`}
+      introHeading="Campus Introduction"
+      introSubheading="Architected for Phase 17 expansion"
+      introParagraphs={[
+        `The Patna campus shares the exact same ${PLATFORM_NAME} policy framework, Trust Score rules, and student protections as Bengaluru and Mangalore.`,
+        "Campus-specific schedules, cohorts, and local drives will be activated once the Bengaluru pilot validation is complete.",
+      ]}
+      cityRegion="Patna, Bihar"
+      campusName="Patna"
+      opportunitiesSummary={`Once activated, Patna students will access campus-scoped internships, remote opportunities, QuadX sessions, and final placement drives through ${PLATFORM_NAME}.`}
+    />
+  );
+}
