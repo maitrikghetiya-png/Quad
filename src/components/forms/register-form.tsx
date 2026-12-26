@@ -64,7 +64,7 @@ export function RegisterForm() {
     },
   });
 
-  function onSubmit() {
+  async function onSubmit(values: RegisterFormValues) {
     setIsSubmitting(true);
     setStatusNotice(null);
 
@@ -72,12 +72,39 @@ export function RegisterForm() {
     form.setValue("password", "");
     form.setValue("confirmPassword", "");
 
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+
+      const data = (await response.json()) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        setStatusNotice(
+          data.error ??
+            "Registration is currently restricted. Please contact your campus administrator."
+        );
+        return;
+      }
+
       setStatusNotice(
-        "Registration details validated. Production student verification and official email domain enforcement will be enabled in Phase 5."
+        data.message ??
+          "Registration submitted. Please verify your email before signing in."
       );
-    }, 300);
+      form.reset();
+    } catch {
+      setStatusNotice(
+        "Network error while submitting registration. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const hasErrors = Object.keys(form.formState.errors).length > 0;

@@ -1,0 +1,5 @@
+roll_number,official_email,full_name,campus_code,programme_code,batch_code,academic_year
+SYNTH-IMP-001,synth.imp.001@example.invalid,Synthetic Import One,bengaluru,SYNTH-BTECH-CS,SYNTH-BLR-2025,2
+SYNTH-IMP-002,synth.imp.002@example.invalid,Synthetic Import Two,bengaluru,SYNTH-BTECH-CS,SYNTH-BLR-2025,2
+SYNTH-IMP-001,synth.imp.dup@example.invalid,Synthetic Duplicate Row,bengaluru,SYNTH-BTECH-CS,SYNTH-BLR-2025,2
+SYNTH-BLR-001,synth.student.001@example.invalid,Synthetic Verified Existing,bengaluru,SYNTH-BTECH-CS,SYNTH-BLR-2025,2

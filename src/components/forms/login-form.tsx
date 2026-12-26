@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock } from "lucide-react";
@@ -26,14 +27,30 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 
+const QUERY_ERROR_MESSAGES: Record<string, string> = {
+  auth_required: "Please sign in to access that portal route.",
+  email_unverified:
+    "Your email address must be verified before accessing student or portal records.",
+  forbidden: "You do not have permission to access that administrative route.",
+  auth_callback_failed:
+    "Your verification or reset link has expired or is invalid. Please try again.",
+};
+
 /**
- * QUAD CSE Login frontend prepared for Supabase Auth (Phase 5).
- * Never fakes authentication or stores passwords in browser storage.
+ * QUAD CSE Login frontend connected to Supabase Auth via server-side SSR route.
+ * Never stores passwords or tokens in browser storage.
  */
 export function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
+
+  const queryError = searchParams.get("error");
+  const initialNotice = queryError
+    ? QUERY_ERROR_MESSAGES[queryError] ?? null
+    : null;
+  const [authNotice, setAuthNotice] = useState<string | null>(initialNotice);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -43,19 +60,48 @@ export function LoginForm() {
     },
   });
 
-  function onSubmit() {
+  async function onSubmit(values: LoginFormValues) {
     setIsSubmitting(true);
     setAuthNotice(null);
 
     // Clear password from form state immediately; no local/session storage used.
     form.setValue("password", "");
 
-    setTimeout(() => {
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+
+      const data = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+        redirectTo?: string;
+      };
+
+      if (!response.ok) {
+        setAuthNotice(
+          data.error ?? "Unable to sign in. Please check your credentials."
+        );
+        return;
+      }
+
+      const redirectParam = searchParams.get("redirectTo");
+      const safeRedirect =
+        redirectParam &&
+        redirectParam.startsWith("/") &&
+        !redirectParam.startsWith("//")
+          ? redirectParam
+          : data.redirectTo ?? "/dashboard";
+
+      router.push(safeRedirect);
+      router.refresh();
+    } catch {
+      setAuthNotice("Network error while signing in. Please try again.");
+    } finally {
       setIsSubmitting(false);
-      setAuthNotice(
-        "Authentication service (Supabase Auth) is scheduled for Phase 5. No session was created."
-      );
-    }, 300);
+    }
   }
 
   return (
