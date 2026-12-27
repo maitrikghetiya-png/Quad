@@ -1,9 +1,11 @@
+import { cookies } from "next/headers";
 import type {
   AuthenticatorAssuranceLevels,
   User,
 } from "@supabase/supabase-js";
 import type { UserRole } from "@/types";
 import { createClient } from "./server";
+import { isSupabasePublicEnvConfigured } from "./env";
 import { normalizeSupabaseError, SupabaseServiceError } from "./errors";
 
 export const PRIVILEGED_STAFF_ROLES: readonly UserRole[] = [
@@ -37,6 +39,10 @@ export interface UserAccessContext {
  * Returns the currently authenticated Supabase user, or null if unauthenticated.
  */
 export async function getCurrentUser(): Promise<User | null> {
+  if (!isSupabasePublicEnvConfigured()) {
+    await cookies();
+    return null;
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
 

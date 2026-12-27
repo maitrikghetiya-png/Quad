@@ -3,6 +3,14 @@
  * Supports current Publishable/Secret keys with fallback to legacy anon/service_role names.
  */
 
+export function isSupabasePublicEnvConfigured(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  return Boolean(url && key);
+}
+
 export function getSupabasePublicEnv(): { url: string; key: string } {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key =
