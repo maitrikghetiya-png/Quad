@@ -42,7 +42,7 @@ export async function GET() {
       const { data: studentProfile } = await supabase
         .from("student_profiles")
         .select(
-          "id, student_id, campus_id, preferred_name, bio, linkedin_url, github_url, portfolio_url, skills_summary, contact_phone, alternate_email, emergency_contact_name, emergency_contact_phone, public_showcase_consent, profile_completion_status, profile_completion_percentage, active_cv_storage_key, updated_at"
+          "id, student_id, campus_id, preferred_name, bio, linkedin_url, github_url, portfolio_url, skills_summary, career_interests, avatar_storage_key, contact_phone, alternate_email, emergency_contact_name, emergency_contact_phone, public_showcase_consent, profile_completion_status, profile_completion_percentage, active_cv_storage_key, updated_at"
         )
         .eq("student_id", studentId)
         .maybeSingle();
@@ -102,7 +102,7 @@ export async function PATCH(request: Request) {
 
     const { data: registry } = await supabase
       .from("student_registry")
-      .select("id, campus_id")
+      .select("id, campus_id, verification_status")
       .eq("user_id", user.id)
       .maybeSingle();
 
@@ -121,11 +121,14 @@ export async function PATCH(request: Request) {
 
       const studentId = (registry as { id: string }).id;
       const campusId = (registry as { campus_id: string }).campus_id;
+      const verificationStatus = (
+        registry as { verification_status?: string | null }
+      ).verification_status;
 
       const { data: existingProfile } = await supabase
         .from("student_profiles")
         .select(
-          "contact_phone, bio, linkedin_url, skills_summary, active_cv_storage_key"
+          "contact_phone, bio, linkedin_url, skills_summary, career_interests, github_url, portfolio_url, active_cv_storage_key"
         )
         .eq("student_id", studentId)
         .maybeSingle();
@@ -149,16 +152,35 @@ export async function PATCH(request: Request) {
           ? parsed.data.skillsSummary
           : (existingProfile as { skills_summary?: unknown } | null)
               ?.skills_summary ?? [];
+      const nextInterests =
+        parsed.data.careerInterests !== undefined
+          ? parsed.data.careerInterests
+          : (existingProfile as { career_interests?: unknown } | null)
+              ?.career_interests ?? [];
+      const nextGithub =
+        parsed.data.githubUrl !== undefined
+          ? parsed.data.githubUrl || null
+          : (existingProfile as { github_url?: string | null } | null)
+              ?.github_url ?? null;
+      const nextPortfolio =
+        parsed.data.portfolioUrl !== undefined
+          ? parsed.data.portfolioUrl || null
+          : (existingProfile as { portfolio_url?: string | null } | null)
+              ?.portfolio_url ?? null;
       const existingCv =
         (existingProfile as { active_cv_storage_key?: string | null } | null)
           ?.active_cv_storage_key ?? null;
 
       const completion = calculateStudentProfileCompletion({
+        verificationStatus,
         contactPhone: nextPhone,
         bio: nextBio,
         linkedinUrl: nextLinkedin,
         skillsSummary: nextSkills,
         activeCvStorageKey: existingCv,
+        careerInterests: nextInterests,
+        githubUrl: nextGithub,
+        portfolioUrl: nextPortfolio,
       });
 
       const updatePayload: Record<string, unknown> = {
@@ -187,6 +209,9 @@ export async function PATCH(request: Request) {
       if (parsed.data.skillsSummary !== undefined) {
         updatePayload.skills_summary = parsed.data.skillsSummary;
       }
+      if (parsed.data.careerInterests !== undefined) {
+        updatePayload.career_interests = parsed.data.careerInterests;
+      }
       if (parsed.data.contactPhone !== undefined) {
         updatePayload.contact_phone = parsed.data.contactPhone;
       }
@@ -210,7 +235,7 @@ export async function PATCH(request: Request) {
         .from("student_profiles")
         .upsert(updatePayload as never, { onConflict: "student_id" })
         .select(
-          "id, student_id, campus_id, preferred_name, bio, linkedin_url, github_url, portfolio_url, skills_summary, contact_phone, alternate_email, emergency_contact_name, emergency_contact_phone, public_showcase_consent, profile_completion_status, profile_completion_percentage, updated_at"
+          "id, student_id, campus_id, preferred_name, bio, linkedin_url, github_url, portfolio_url, skills_summary, career_interests, avatar_storage_key, contact_phone, alternate_email, emergency_contact_name, emergency_contact_phone, public_showcase_consent, profile_completion_status, profile_completion_percentage, updated_at"
         )
         .single();
 
@@ -221,7 +246,7 @@ export async function PATCH(request: Request) {
         );
       }
 
-      return NextResponse.json({ ok: true, profile: updated });
+      return NextResponse.json({ ok: true, profile: updated, completion });
     }
 
     const { data: staffProfile } = await supabase

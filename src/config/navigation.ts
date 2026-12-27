@@ -66,12 +66,18 @@ export const FOOTER_NAV_GROUPS: NavGroup[] = [
 ];
 
 export const STUDENT_NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard", href: "/student" },
-  { label: "Profile", href: "/student/profile" },
+  { label: "Overview", href: "/dashboard" },
+  { label: "My Profile", href: "/student/profile" },
+  { label: "Documents", href: "/student/documents" },
+  { label: "Trust Score", href: "/student/trust-score" },
   { label: "Opportunities", href: "/student/opportunities" },
   { label: "Applications", href: "/student/applications" },
-  { label: "Trust Score", href: "/student/trust-score" },
-  { label: "Attendance", href: "/student/attendance" },
+  { label: "Events & Attendance", href: "/student/attendance" },
+  { label: "Achievements", href: "/student/achievements" },
+  { label: "Offers & Placements", href: "/student/offers" },
+  { label: "Concerns & Disputes", href: "/student/concerns" },
+  { label: "Policy Centre", href: "/student/policy" },
+  { label: "Settings", href: "/student/settings" },
 ];
 
 export const ADMIN_NAV_ITEMS: NavItem[] = [

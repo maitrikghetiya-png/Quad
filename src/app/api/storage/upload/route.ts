@@ -18,6 +18,7 @@ const VALID_CATEGORIES = new Set<DocumentCategory>([
   "student_cv",
   "certificate",
   "academic_document",
+  "identity_document",
   "placement_document",
   "case_evidence",
 ]);
@@ -87,6 +88,11 @@ export async function POST(request: Request) {
   const formData = await request.formData();
   const categoryRaw = formData.get("category");
   const ownerEntityId = formData.get("ownerEntityId");
+  const replaceDocumentIdRaw = formData.get("replaceDocumentId");
+  const replaceDocumentId =
+    typeof replaceDocumentIdRaw === "string" && replaceDocumentIdRaw.length > 0
+      ? replaceDocumentIdRaw
+      : null;
   const file = formData.get("file");
 
   if (
@@ -229,17 +235,66 @@ export async function POST(request: Request) {
       storage_object_key: objectKey,
     } as never);
   } else {
-    await admin.from("student_documents").insert({
-      student_id: ownerEntityId,
+    if (replaceDocumentId) {
+      const { data: oldDoc } = await admin
+        .from("student_documents")
+        .select("id, storage_bucket, storage_object_key")
+        .eq("id", replaceDocumentId)
+        .eq("student_id", ownerEntityId)
+        .maybeSingle();
+
+      if (oldDoc) {
+        const old = oldDoc as {
+          id: string;
+          storage_bucket: string;
+          storage_object_key: string;
+        };
+        await admin.storage
+          .from(old.storage_bucket)
+          .remove([old.storage_object_key]);
+        await admin.from("student_documents").delete().eq("id", old.id);
+      }
+    }
+
+    const { data: insertedDoc } = await admin
+      .from("student_documents")
+      .insert({
+        student_id: ownerEntityId,
+        campus_id: campusId,
+        document_type: category,
+        storage_bucket: bucket,
+        storage_object_key: objectKey,
+        mime_type: file.type,
+        file_size_bytes: buffer.byteLength,
+        verification_status: "pending",
+        created_by: access.user.id,
+      } as never)
+      .select("id, document_type, mime_type, file_size_bytes, verification_status, created_at")
+      .single();
+
+    if (category === "student_cv") {
+      await admin
+        .from("student_profiles")
+        .update({ active_cv_storage_key: objectKey } as never)
+        .eq("student_id", ownerEntityId);
+    }
+
+    await admin.from("audit_logs").insert({
       campus_id: campusId,
-      document_type: category,
-      storage_bucket: bucket,
-      storage_object_key: objectKey,
-      mime_type: file.type,
-      file_size_bytes: buffer.byteLength,
-      verification_status: "pending",
-      created_by: access.user.id,
+      actor_user_id: access.user.id,
+      actor_role: access.roles[0] ?? null,
+      action: replaceDocumentId
+        ? "private_document_replaced"
+        : "private_document_uploaded",
+      resource_type: category,
+      resource_id: ownerEntityId,
+      metadata: { bucket, object_key: objectKey, size_bytes: buffer.byteLength },
     } as never);
+
+    return NextResponse.json(
+      { ok: true, bucket, objectKey, category, document: insertedDoc ?? null },
+      { status: 201 }
+    );
   }
 
   await admin.from("audit_logs").insert({

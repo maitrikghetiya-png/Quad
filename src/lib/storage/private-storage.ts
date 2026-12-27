@@ -11,6 +11,7 @@ export type DocumentCategory =
   | "student_cv"
   | "certificate"
   | "academic_document"
+  | "identity_document"
   | "placement_document"
   | "case_evidence";
 
@@ -18,6 +19,7 @@ export const CATEGORY_BUCKET_MAP: Record<DocumentCategory, string> = {
   student_cv: "student-cvs",
   certificate: "student-certificates",
   academic_document: "student-academic-docs",
+  identity_document: "student-academic-docs",
   placement_document: "placement-documents",
   case_evidence: "governance-evidence",
 };
@@ -33,6 +35,7 @@ export const ALLOWED_EXTENSIONS_BY_CATEGORY: Record<
   student_cv: [".pdf", ".docx"],
   certificate: [".pdf", ".png", ".jpg", ".jpeg"],
   academic_document: [".pdf", ".png", ".jpg", ".jpeg"],
+  identity_document: [".pdf", ".png", ".jpg", ".jpeg"],
   placement_document: [".pdf", ".docx"],
   case_evidence: [".pdf", ".png", ".jpg", ".jpeg"],
 };

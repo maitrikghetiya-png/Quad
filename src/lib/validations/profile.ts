@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emailSchema } from "./common";
+import { emailSchema } from "./common.ts";
 
 const phoneSchema = z
   .string()
@@ -10,8 +10,18 @@ const phoneSchema = z
 const optionalUrlSchema = z
   .string()
   .trim()
-  .url("Please enter a valid URL.")
-  .or(z.literal(""))
+  .refine(
+    (val) => {
+      if (val === "") return true;
+      try {
+        const u = new URL(val);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "Please enter a valid http:// or https:// URL." }
+  )
   .nullable()
   .optional();
 
@@ -28,6 +38,10 @@ export const studentSelfUpdateSchema = z
     githubUrl: optionalUrlSchema,
     portfolioUrl: optionalUrlSchema,
     skillsSummary: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
+    careerInterests: z
+      .array(z.string().trim().min(1).max(80))
+      .max(20)
+      .optional(),
     contactPhone: phoneSchema.nullable().optional(),
     alternateEmail: emailSchema.nullable().optional(),
     emergencyContactName: z.string().trim().max(120).nullable().optional(),

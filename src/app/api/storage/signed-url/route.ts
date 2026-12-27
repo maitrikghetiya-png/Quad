@@ -18,6 +18,7 @@ const signedUrlRequestSchema = z.object({
     "student_cv",
     "certificate",
     "academic_document",
+    "identity_document",
     "placement_document",
     "case_evidence",
   ]),
